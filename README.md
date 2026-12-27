@@ -1,0 +1,131 @@
+# arabic-slug-js
+
+Zero-dependency TypeScript/JavaScript library that converts Arabic and
+mixed Arabic/Latin text into URL-safe slugs.
+
+Most slug libraries either drop Arabic characters entirely or leave them
+percent-encoded. `arabic-slug-js` transliterates Arabic letters to Latin,
+removes diacritics (tashkeel) and tatweel, converts Arabic-Indic digits
+(٠١٢٣) to Western digits, and can optionally keep the Arabic letters for
+human-readable Arabic URLs.
+
+## Install
+
+```bash
+npm install @mohmad-dev/arabic-slug-js
+```
+
+Requires Node.js 18+ (or any modern browser/bundler). Ships ESM, CommonJS
+and TypeScript types. No runtime dependencies.
+
+## Usage
+
+```ts
+import { arabicSlug } from "@mohmad-dev/arabic-slug-js";
+
+arabicSlug("مرحبا بالعالم");
+// "mrhba-balaalm"
+
+arabicSlug("القاهرة ٢٠٢٦");
+// "alqahra-2026"
+
+arabicSlug("Hello مرحبا World");
+// "hello-mrhba-world"
+
+arabicSlug("مُحَمَّد");
+// "muhammad"  (vocalised input keeps its short vowels; shadda doubles)
+
+arabicSlug("Café Über");
+// "cafe-uber"
+```
+
+CommonJS works too:
+
+```js
+const { arabicSlug } = require("@mohmad-dev/arabic-slug-js");
+```
+
+## Options
+
+```ts
+arabicSlug(input, {
+  separator: "-",      // between words; "" joins words directly
+  lowercase: true,     // lowercase Latin letters
+  maxLength: 60,       // truncate at a word boundary when possible
+  preserveArabic: false,
+});
+```
+
+| Option           | Type      | Default | Description                                                                 |
+| ---------------- | --------- | ------- | --------------------------------------------------------------------------- |
+| `separator`      | `string`  | `"-"`   | Placed between words. Must not contain letters or digits.                   |
+| `lowercase`      | `boolean` | `true`  | Lowercase Latin letters (Arabic has no case).                               |
+| `maxLength`      | `number`  | —       | Maximum slug length. Prefers a word boundary, never ends with a separator.  |
+| `preserveArabic` | `boolean` | `false` | Keep Arabic letters instead of transliterating them.                        |
+
+```ts
+arabicSlug("مرحبا بالعالم", { separator: "_" });
+// "mrhba_balaalm"
+
+arabicSlug("Hello مرحبا", { lowercase: false });
+// "Hello-mrhba"
+
+arabicSlug("مرحبا بالعالم", { maxLength: 8 });
+// "mrhba"
+
+arabicSlug("مرحبا بالعالم!", { preserveArabic: true });
+// "مرحبا-بالعالم"
+```
+
+With `preserveArabic`, diacritics and tatweel are still removed and
+Arabic-Indic digits are still converted, so the result is a clean,
+readable Arabic slug.
+
+## `transliterateArabic`
+
+If you only need the transliteration step (spaces and punctuation kept):
+
+```ts
+import { transliterateArabic } from "@mohmad-dev/arabic-slug-js";
+
+transliterateArabic("مُحَمَّد في القاهرة ٢٠٢٦!");
+// "muhammad fy alqahra 2026!"
+```
+
+`slugifyArabic` is exported as an alias of `arabicSlug`, which is also the
+default export.
+
+## How transliteration works
+
+- Each Arabic letter maps to a fixed Latin spelling (`ش` → `sh`,
+  `خ` → `kh`, `ة` → `a`, `ع` → `a`, …), including common Persian/Urdu
+  letters (`پ` → `p`, `چ` → `ch`, `گ` → `g`).
+- Diacritics are dropped. If the text is vocalised, short vowels
+  contribute their sound and shadda doubles the consonant, so
+  `مُحَمَّد` becomes `muhammad` instead of `mhmd`.
+- Arabic-Indic (`٠-٩`) and Extended Arabic-Indic (`۰-۹`) digits become
+  `0-9`.
+- Latin accents are stripped (`café` → `cafe`), `&` becomes `and`,
+  apostrophes are removed (`don't` → `dont`), and every run of other
+  punctuation/whitespace collapses into one separator.
+
+### Limitations
+
+Transliteration is letter-by-letter, not phonetic: unvocalised Arabic
+does not write short vowels, so `محمد` becomes `mhmd`, and the definite
+article is not assimilated (`الشمس` → `alshms`, not `ash-shams`). This
+keeps slugs stable and predictable for titles, product names and blog
+posts, which is what the library is built for.
+
+## Development
+
+```bash
+npm install
+npm test       # builds ESM + CJS, then runs node:test suites
+npm run build  # tsc -> dist/esm + dist/cjs
+npm run typecheck
+```
+
+## License
+
+[MIT](LICENSE) © Mohamed Ahmed Marai Omar
