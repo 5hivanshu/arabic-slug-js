@@ -51,7 +51,9 @@
     "diacritics",
     "zero-dependencies",
     "esm",
-    "commonjs"
+    "commonjs",
+    "unique-slug",
+    "make-unique-slug"
   ],
   "license": "MIT",
   "main": "./dist/cjs/index.js",
