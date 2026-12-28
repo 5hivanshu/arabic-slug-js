@@ -41,7 +41,17 @@
     "url",
     "rtl",
     "i18n",
-    "typescript"
+    "typescript",
+    "arabic-slug",
+    "url-slug",
+    "seo",
+    "nextjs",
+    "arabic-url",
+    "tashkeel",
+    "diacritics",
+    "zero-dependencies",
+    "esm",
+    "commonjs"
   ],
   "license": "MIT",
   "main": "./dist/cjs/index.js",
